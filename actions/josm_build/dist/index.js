@@ -99344,6 +99344,7 @@ async function buildJosm(josmSource, josmRevision) {
         "package",
         "install",
         "-DskipTests",
+        "-Dcheckstyle.skip=true",
     ]);
     // And then ant, since that is currently the "official" distribution source.
     await exec_exec("ant", ["-buildfile", josmSource + "/build.xml", "dist"]);
@@ -99371,6 +99372,7 @@ async function buildJosmTests(josmSource, josmRevision) {
         "package",
         "install",
         "-DskipTests",
+        "-Dcheckstyle.skip=true",
     ]);
     const cwd = process.cwd();
     try {
@@ -99384,6 +99386,7 @@ async function buildJosmTests(josmSource, josmRevision) {
             "package",
             "install",
             "-DskipTests",
+            "-Dcheckstyle.skip=true",
         ]);
     }
     finally {
