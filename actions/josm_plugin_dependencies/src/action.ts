@@ -1,7 +1,7 @@
 import {
   pluginDependencies,
   downloadPluginDependencies,
-} from "./plugin-dependencies";
+} from "./plugin-dependencies.js";
 import { getInput, group, setFailed } from "@actions/core";
 import { join } from "path";
 import { saveCache, restoreCache } from "@actions/cache";

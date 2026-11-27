@@ -21,12 +21,14 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
+    "@types/mock-fs": "^4.13.4",
     "@types/node": "^26.6.11",
     "@vercel/ncc": "^0.45.0",
     "eslint": "^10.16.0",
     "jest": "^30.5.2",
     "mock-fs": "^5.5.0",
     "ts-jest": "^29.3.2",
-    "typescript": "^5.8.3"
-  }
+    "typescript": "^6.0.3"
+  },
+  "type": "module"
 }

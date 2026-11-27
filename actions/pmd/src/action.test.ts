@@ -1,6 +1,6 @@
-import { parseData } from "./pmd";
+import { parseData } from "./pmd.js";
 import { describe, expect, test } from "@jest/globals";
-import { expectProblem } from "./problem.test";
+import { expectProblem } from "./problem.test.js";
 
 const JOSM_SINGLE_EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 http://pmd.sourceforge.net/report_2_0_0.xsd" version="6.53.0" timestamp="2023-02-20T08:21:51.082">

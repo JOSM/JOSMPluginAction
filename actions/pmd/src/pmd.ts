@@ -1,8 +1,8 @@
 import { debug } from "@actions/core";
 import { readFileSync } from "fs";
 import { XMLParser } from "fast-xml-parser";
-import { logProblems } from "./logProblems";
-import { Problem } from "./problem";
+import { logProblems } from "./logProblems.js";
+import { Problem } from "./problem.js";
 
 export { Problem, logProblems };
 

@@ -1,5 +1,5 @@
 import { getInput, setFailed } from "@actions/core";
-import { run as realRun } from "./checkstyle";
+import { run as realRun } from "./checkstyle.js";
 
 async function run(): Promise<void> {
   const checkstyleFile = getInput("file");

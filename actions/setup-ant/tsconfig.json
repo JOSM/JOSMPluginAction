@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
-    "moduleResolution": "node",
+    "module": "node20",
+    "moduleResolution": "node16",
+    "rootDir": "./src",
     "sourceMap": true,
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "types": ["node"]
   }
 }

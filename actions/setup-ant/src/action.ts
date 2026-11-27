@@ -1,5 +1,5 @@
 import { getInput, error } from "@actions/core";
-import { downloadAntTool } from "./ant-setup";
+import { downloadAntTool } from "./ant-setup.js";
 
 async function run(): Promise<string> {
   let version = getInput("ant-version");

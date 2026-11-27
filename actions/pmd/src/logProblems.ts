@@ -1,5 +1,5 @@
 import { error, setFailed } from "@actions/core";
-import { Problem } from "./problem";
+import { Problem } from "./problem.js";
 
 export function logProblems(problems: Problem[]): void {
   for (const problem of problems) {

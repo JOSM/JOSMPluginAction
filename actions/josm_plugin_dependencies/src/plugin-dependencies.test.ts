@@ -1,4 +1,4 @@
-import { pluginDependencies } from "./plugin-dependencies";
+import { pluginDependencies } from "./plugin-dependencies.js";
 import { describe, expect, test, jest, afterEach } from "@jest/globals";
 import mockFs from "mock-fs";
 

@@ -1,6 +1,6 @@
 import * as core from "@actions/core";
 import { describe, expect, test, jest } from "@jest/globals";
-import { getJosmRevision } from "./josm-revision";
+import { getJosmRevision } from "./josm-revision.js";
 import nock from "nock";
 
 describe("test revisions", () => {

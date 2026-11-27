@@ -7,7 +7,7 @@ import {
   beforeEach,
   afterEach,
 } from "@jest/globals";
-import { downloadAntTool } from "./ant-setup";
+import { downloadAntTool } from "./ant-setup.js";
 import { join } from "path";
 import { mkdirP, rmRF } from "@actions/io";
 import { existsSync } from "fs";

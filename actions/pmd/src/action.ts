@@ -1,5 +1,5 @@
 import { getInput, setFailed } from "@actions/core";
-import { run as realRun } from "./pmd";
+import { run as realRun } from "./pmd.js";
 
 async function run(): Promise<void> {
   const pmdFile = getInput("file");

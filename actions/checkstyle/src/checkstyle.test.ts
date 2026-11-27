@@ -1,6 +1,6 @@
-import { parseData, run as actionRun } from "./checkstyle";
+import { parseData, run as actionRun } from "./checkstyle.js";
 import { describe, expect, test } from "@jest/globals";
-import { expectProblem } from "pmd/src/problem.test";
+import { expectProblem } from "pmd";
 
 const JOSM_SINGLE_EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="9.3">

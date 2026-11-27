@@ -1,4 +1,4 @@
-import { getJosmRevision } from "./josm-revision";
+import { getJosmRevision } from "./josm-revision.js";
 import { group, info, getInput, setOutput, setFailed } from "@actions/core";
 import { saveCache, restoreCache } from "@actions/cache";
 import { hashFiles } from "@actions/glob";

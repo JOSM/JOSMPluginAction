@@ -1,4 +1,4 @@
-import { Problem } from "./problem";
+import { Problem } from "./problem.js";
 import { describe, expect, test } from "@jest/globals";
 
 export function expectProblem(expected: Problem, actual: Problem) {

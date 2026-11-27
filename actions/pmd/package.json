@@ -23,6 +23,8 @@
     "eslint": "^10.16.0",
     "jest": "^30.5.2",
     "ts-jest": "^29.3.2",
-    "typescript": "^5.8.3"
-  }
+    "typescript": "^6.0.3"
+  },
+  "exports": "./src/exports.js",
+  "type": "module"
 }

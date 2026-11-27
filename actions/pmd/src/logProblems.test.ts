@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import * as core from "@actions/core";
-import { logProblems } from "./logProblems";
+import { logProblems } from "./logProblems.js";
 describe("Test action/logProblems", function () {
   test("Simple logging", () => {
     const log = jest.spyOn(core, "error");
