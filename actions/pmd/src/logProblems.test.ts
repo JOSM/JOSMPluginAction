@@ -14,8 +14,8 @@ describe("Test action/logProblems", function () {
       info: "https://pmd.github.io/pmd-6.53.0/pmd_rules_java_bestpractices.html#unusedlocalvariable",
     };
     logProblems([problem]);
-    expect(log).toBeCalledTimes(1);
-    expect(log).toBeCalledWith(
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith(
       "https://pmd.github.io/pmd-6.53.0/pmd_rules_java_bestpractices.html#unusedlocalvariable",
       problem,
     );

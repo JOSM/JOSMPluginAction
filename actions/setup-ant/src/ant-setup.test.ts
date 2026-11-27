@@ -37,8 +37,8 @@ describe("test downloadTool", () => {
   test("1.10.18", async () => {
     await downloadAntTool("1.10.18");
     try {
-      expect(coreAddPath).toBeCalledTimes(1);
-      expect(coreAddPath).toBeCalledWith(
+      expect(coreAddPath).toHaveBeenCalledTimes(1);
+      expect(coreAddPath).toHaveBeenCalledWith(
         join(tempDir, "cache", "apache-ant", "1.10.18", process.arch, "bin"),
       );
     } finally {

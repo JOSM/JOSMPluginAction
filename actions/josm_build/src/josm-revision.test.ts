@@ -1,7 +1,7 @@
 import * as core from "@actions/core";
 import { describe, expect, test, jest } from "@jest/globals";
 import { getJosmRevision } from "./josm-revision";
-import * as nock from "nock";
+import nock from "nock";
 
 describe("test revisions", () => {
   jest.spyOn(core, "getInput");

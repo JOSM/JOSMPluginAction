@@ -73,7 +73,7 @@ async function buildJosm(
       josmSource + "/pom.xml",
       "--no-transfer-progress",
       "clean",
-      "validate",
+      //"validate",
     ]);
     await saveCache(
       ["~/.ivy2/cache", "~/.ant/cache", "~/.m2", josmSource + "/tools"],
