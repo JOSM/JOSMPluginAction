@@ -35684,7 +35684,7 @@ async function downloadAntTool(version) {
 async function run() {
     let version = getInput("ant-version");
     if (version == null || version.trim() === "") {
-        version = "1.10.12";
+        version = "1.10.18";
     }
     return await downloadAntTool(version);
 }

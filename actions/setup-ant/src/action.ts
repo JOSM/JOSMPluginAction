@@ -4,7 +4,7 @@ import { downloadAntTool } from "./ant-setup.js";
 async function run(): Promise<string> {
   let version = getInput("ant-version");
   if (version == null || version.trim() === "") {
-    version = "1.10.12";
+    version = "1.10.18";
   }
   return await downloadAntTool(version);
 }

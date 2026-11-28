@@ -66,9 +66,9 @@ Use a specific operating system for running the action.
 Defaults to `ubuntu-latest`.
 
 ### `java-version`
-Use a specific java version for running the action. Defaults to `11`.
-JOSM is dropping support for Java 8 starting in 2024 (see [#17858](https://josm.openstreetmap.de/ticket/17858#comment:149)),
-so this action is now running the compilation process using Java 11. Use the
+Use a specific java version for running the action. Defaults to `17`.
+JOSM dropped support for Java 11 in 2026 (see [#17858](https://josm.openstreetmap.de/ticket/17858#comment:216)),
+so this action is now running the compilation process using Java 17. Use the
 build property `java.lang.version` to set the target Java version, if necessary.
 
 ### `java-distribution`
