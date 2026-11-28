@@ -9,7 +9,7 @@ on:
         required: false
       java-version:
         type: number
-        default: 11
+        default: 17
         description: The java version to build against
         required: false
 
