@@ -38852,8 +38852,25 @@ class XMLParser {
         return XmlNode.getMetaDataSymbol();
     }
 }
+;// CONCATENATED MODULE: ../pmd/src/logProblems.ts
+
+function logProblems(problems) {
+    for (const problem of problems) {
+        error(problem.info !== undefined && problem.info !== null ? problem.info : "", problem);
+    }
+    if (problems.length == 1) {
+        setFailed(`There was ${problems.length} problem.`);
+    }
+    else if (problems.length > 0) {
+        setFailed(`There were ${problems.length} problems.`);
+    }
+}
+
+;// CONCATENATED MODULE: ../pmd/src/exports.ts
+
+
+
 ;// CONCATENATED MODULE: ./src/checkstyle.ts
-Object(function webpackMissingModule() { var e = new Error("Cannot find module 'pmd'"); e.code = 'MODULE_NOT_FOUND'; throw e; }());
 
 
 
@@ -38918,7 +38935,7 @@ function run(checkstyleFile, pathTrim = "") {
     core_debug("checkstyleFile: " + checkstyleFile);
     const data = (0,external_fs_namespaceObject.readFileSync)(checkstyleFile);
     core_debug(data.toString());
-    Object(function webpackMissingModule() { var e = new Error("Cannot find module 'pmd'"); e.code = 'MODULE_NOT_FOUND'; throw e; }())(parseData(trim, data));
+    logProblems(parseData(trim, data));
 }
 
 ;// CONCATENATED MODULE: ./src/action.ts

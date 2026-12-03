@@ -1,6 +1,5 @@
-import { parseData, run as actionRun } from "./checkstyle.js";
+import { parseData } from "./checkstyle.js";
 import { describe, expect, test } from "@jest/globals";
-import { expectProblem } from "pmd";
 
 const JOSM_SINGLE_EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="9.3">
@@ -16,7 +15,7 @@ describe("Test action/parseData", () => {
   test("JOSM Sample XML, single file", () => {
     const problems = parseData(6, JOSM_SINGLE_EXAMPLE);
     expect(problems.length).toBe(1);
-    expectProblem(
+    expect(problems[0]).toEqual(
       {
         file: "test/unit/org/openstreetmap/josm/tools/bugreport/BugReportTest.java",
         startColumn: 101,
@@ -27,12 +26,6 @@ describe("Test action/parseData", () => {
           "com.puppycrawl.tools.checkstyle.checks.whitespace.WhitespaceAroundCheck",
         info: "'}' is not preceded with whitespace.",
       },
-      problems[0],
     );
-  });
-  test("JOSM Checkstyle XML, single file", () => {
-    expect(() =>
-      actionRun("/Users/tsmock/workspace/josm/core/checkstyle-josm.xml", ""),
-    ).not.toThrow();
   });
 });

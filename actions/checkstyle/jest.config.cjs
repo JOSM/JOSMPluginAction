@@ -5,7 +5,10 @@
 
 module.exports = {
   // Use typescript in tests
-  preset: "ts-jest",
+  preset: "ts-jest/presets/default-esm",
+  roots: ["<rootDir>/src"],
+  watchman: false,
+  moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
   // Automatically clear mock calls, instances, contexts and results before every test
   clearMocks: true,
 
