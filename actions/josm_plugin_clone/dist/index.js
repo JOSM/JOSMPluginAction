@@ -31448,7 +31448,7 @@ function error(message, properties = {}) {
  * @param properties optional properties to add to the annotation.
  */
 function warning(message, properties = {}) {
-    issueCommand('warning', toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+    command_issueCommand('warning', utils_toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
 /**
  * Adds a notice issue
@@ -31550,47 +31550,71 @@ function getIDToken(aud) {
  */
 
 //# sourceMappingURL=core.js.map
+;// CONCATENATED MODULE: external "node:timers/promises"
+const promises_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:timers/promises");
+;// CONCATENATED MODULE: ../shared/svn.ts
+
+
+
+const retryDelays = [2000, 5000];
+// SVN uses E170013 for both connection failures and permanent repository errors.
+// Match the underlying transport diagnostic instead of retrying E170013 alone.
+const transientError = /^svn: E\d+: .*\b(?:connection timed out|operation timed out|connection reset by peer|temporary failure in name resolution|HTTP(?: status)? (?:502|503|504))\b/im;
+async function runSvn(args, options = {}) {
+    for (let attempt = 0;; attempt++) {
+        const result = await getExecOutput("svn", args, {
+            ...options,
+            env: { ...process.env, ...options.env, LC_ALL: "C" },
+            ignoreReturnCode: true,
+        });
+        if (result.exitCode === 0) {
+            return result;
+        }
+        const delay = retryDelays[attempt];
+        if (delay === undefined || !transientError.test(result.stderr)) {
+            throw new Error(`svn ${args[0]} exited with code ${result.exitCode}`);
+        }
+        warning(`svn ${args[0]} hit a temporary network error; retrying in ${delay / 1000}s`);
+        await (0,promises_namespaceObject.setTimeout)(delay);
+    }
+}
+
 ;// CONCATENATED MODULE: ./src/action.ts
 
 
 
 async function cloneCoreSubRepos(directory, depth) {
-    return await getExecOutput("svn", [
-        "propget",
-        "svn:externals",
-        directory,
-    ]).then(async (output) => {
-        const promises = [];
-        for (const line of output.stdout.split("\n")) {
-            if (line.includes("core")) {
-                const parts = line.split(" ");
-                const repo = parts[0];
-                const dir = (0,external_path_namespaceObject.join)(directory, parts[1]);
-                const args = ["checkout"];
-                if (depth != null) {
-                    args.push(`--depth=${depth}`);
-                }
-                args.push(repo);
-                args.push(dir);
-                promises.push(exec_exec("svn", args));
+    const output = await runSvn(["propget", "svn:externals", directory]);
+    const promises = [];
+    for (const line of output.stdout.split("\n")) {
+        if (line.includes("core")) {
+            const parts = line.split(" ");
+            const repo = parts[0];
+            const dir = (0,external_path_namespaceObject.join)(directory, parts[1]);
+            const args = ["checkout"];
+            if (depth != null) {
+                args.push(`--depth=${depth}`);
             }
+            args.push(repo);
+            args.push(dir);
+            promises.push(runSvn(args));
         }
-        return await Promise.all(promises);
-    });
+    }
+    await Promise.all(promises);
 }
 async function cloneJosmFiles(directory) {
-    await exec_exec("svn", [
+    await runSvn([
         "checkout",
         "--depth=immediates",
         "https://josm.openstreetmap.de/osmsvn/applications/editors/josm",
         (0,external_path_namespaceObject.join)(directory, "josm"),
     ]);
-    await exec_exec("svn", [
+    await runSvn([
         "update",
         "--set-depth=immediates",
         (0,external_path_namespaceObject.join)(directory, "josm", "core"),
     ]);
-    await exec_exec("svn", [
+    await runSvn([
         "update",
         "--set-depth=immediates",
         (0,external_path_namespaceObject.join)(directory, "josm", "plugins"),
@@ -31601,26 +31625,26 @@ async function cloneJosmFiles(directory) {
         "00_core_tools",
         "00_tools",
     ]) {
-        await exec_exec("svn", [
+        await runSvn([
             "update",
             "--set-depth=infinity",
             "--accept=theirs-full",
             (0,external_path_namespaceObject.join)(directory, "josm", "plugins", dir),
         ]);
     }
-    await exec_exec("svn", [
+    await runSvn([
         "update",
         "--set-depth=infinity",
         "--accept=theirs-full",
         (0,external_path_namespaceObject.join)(directory, "josm", "i18n"),
     ]);
     await cloneCoreSubRepos((0,external_path_namespaceObject.join)(directory, "josm"), "empty");
-    await exec_exec("svn", [
+    await runSvn([
         "update",
         "--set-depth=empty",
         (0,external_path_namespaceObject.join)(directory, "josm", "core", "nodist"),
     ]);
-    await exec_exec("svn", [
+    await runSvn([
         "update",
         (0,external_path_namespaceObject.join)(directory, "josm", "core", "ivy.xml"),
         (0,external_path_namespaceObject.join)(directory, "josm", "core", "ivysettings.xml"),

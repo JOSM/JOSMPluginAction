@@ -18,5 +18,8 @@
     "eslint-config-prettier": "^10.1.2",
     "typescript-eslint": "^8.31.1",
     "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "test:svn": "node --experimental-test-module-mocks actions/shared/svn.test.mts"
   }
 }

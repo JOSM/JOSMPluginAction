@@ -2,10 +2,11 @@ import { getJosmRevision } from "./josm-revision.js";
 import { group, info, getInput, setOutput, setFailed } from "@actions/core";
 import { saveCache, restoreCache } from "@actions/cache";
 import { hashFiles } from "@actions/glob";
-import { getExecOutput, exec } from "@actions/exec";
+import { exec } from "@actions/exec";
+import { runSvn } from "../../shared/svn.js";
 
 async function cloneJosm(josmRevision: number): Promise<string> {
-  await exec("svn", [
+  await runSvn([
     "checkout",
     "--depth=immediates",
     "https://josm.openstreetmap.de/osmsvn/applications/editors/josm",
@@ -13,7 +14,7 @@ async function cloneJosm(josmRevision: number): Promise<string> {
   ]);
   await updateJosm("josm/core", josmRevision);
   const options = { cwd: "josm" };
-  await getExecOutput("svn", ["propget", "svn:externals"], options)
+  await runSvn(["propget", "svn:externals"], options)
     .then((output) => output.stdout)
     .then(
       async (output) =>
@@ -23,11 +24,7 @@ async function cloneJosm(josmRevision: number): Promise<string> {
             .filter((str) => str.includes("core"))
             .map(
               async (repo) =>
-                await exec(
-                  "svn",
-                  ["checkout"].concat(repo.split(" ")),
-                  options,
-                ),
+                await runSvn(["checkout"].concat(repo.split(" ")), options),
             )
             .values(),
         ),
@@ -38,8 +35,8 @@ async function cloneJosm(josmRevision: number): Promise<string> {
 async function updateJosm(
   josmSource: string,
   josmRevision: number,
-): Promise<number> {
-  return await exec("svn", [
+): Promise<void> {
+  await runSvn([
     "update",
     `--revision=${josmRevision}`,
     "--set-depth=infinity",

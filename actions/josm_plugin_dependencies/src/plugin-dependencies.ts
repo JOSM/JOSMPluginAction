@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
-import { exec, getExecOutput } from "@actions/exec";
+import { runSvn } from "../../shared/svn.js";
 import { restoreCache, saveCache } from "@actions/cache";
 import * as https from "https";
 
@@ -33,7 +33,7 @@ export async function downloadPluginDependencies(
   dependencies: string[],
 ): Promise<void> {
   const paths: string[] = [];
-  const maxRevision: number = await getExecOutput("svn", ["info", svnDirectory])
+  const maxRevision: number = await runSvn(["info", svnDirectory])
     .then((output) => output.stdout.split("\n"))
     .then((lines) => {
       for (const line of lines) {
@@ -61,7 +61,7 @@ export async function downloadPluginDependencies(
     return;
   }
   for (const path of paths) {
-    await exec("svn", ["update", path]);
+    await runSvn(["update", path]);
     if (!existsSync(path)) {
       await downloadPluginDependencyFromManifest(
         path.replace(svnDirectory, "").substring(1 /* for / */),
