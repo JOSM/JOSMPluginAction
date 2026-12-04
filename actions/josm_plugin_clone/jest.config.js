@@ -2,8 +2,8 @@
  * For a detailed explanation regarding each configuration property, visit:
  * https://jestjs.io/docs/configuration
  */
-
-module.exports = {
+import {defineConfig} from 'jest';
+export default defineConfig({
   // Use typescript in tests
   preset: "ts-jest",
   // Automatically clear mock calls, instances, contexts and results before every test
@@ -13,5 +13,5 @@ module.exports = {
   collectCoverage: true,
 
   // The directory where Jest should output its coverage files
-  coverageDirectory: "coverage",
-};
+  coverageDirectory: "coverage"
+});

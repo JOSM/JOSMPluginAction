@@ -1,6 +1,38 @@
 import './sourcemap-register.cjs';import { createRequire as __WEBPACK_EXTERNAL_createRequire } from "module";
 /******/ var __webpack_modules__ = ({
 
+/***/ 5582:
+/***/ ((module) => {
+
+/*!
+ * /**
+ *  * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *  *
+ *  * This source code is licensed under the MIT license found in the
+ *  * LICENSE file in the root directory of this source tree.
+ *  * /
+ */
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+let __nested_webpack_exports__ = {};
+
+
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// eslint-disable-next-line @typescript-eslint/no-namespace
+
+throw new Error('Do not import `@jest/globals` outside of the Jest test environment');
+module.exports = __nested_webpack_exports__;
+/******/ })()
+;
+
+/***/ }),
+
 /***/ 5070:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
@@ -1177,6 +1209,9 @@ class StreamHandler extends AsyncResource {
     this.body = body
     this.onInfo = onInfo || null
     this.throwOnError = throwOnError || false
+    // Set once the factory's writable is tracked: from then on its lifecycle
+    // owns the callback, which must not be invoked from onError.
+    this.responseStarted = false
 
     if (util.isStream(body)) {
       body.on('error', (err) => {
@@ -1255,12 +1290,16 @@ class StreamHandler extends AsyncResource {
         }
 
         this.callback = null
-        this.runInAsyncScope(callback, null, err || null, { opaque, trailers })
+        if (callback) {
+          this.runInAsyncScope(callback, null, err || null, { opaque, trailers })
+        }
 
         if (err) {
           abort()
         }
       })
+
+      this.responseStarted = true
     }
 
     res.on('drain', resume)
@@ -1304,7 +1343,7 @@ class StreamHandler extends AsyncResource {
     if (res) {
       this.res = null
       util.destroy(res, err)
-    } else if (callback) {
+    } else if (callback && !this.responseStarted) {
       this.callback = null
       queueMicrotask(() => {
         this.runInAsyncScope(callback, null, err, { opaque })
@@ -5089,9 +5128,31 @@ class Parser {
   finish () {
     assert(currentParser === null)
     assert(this.ptr != null)
-    assert(!this.paused)
 
     const { llhttp } = this
+
+    // The peer closed the connection. If the body parser was paused by
+    // backpressure we must finish parsing before signalling EOF, otherwise
+    // llhttp_finish() would crash (it used to assert !paused) or report a
+    // half-parsed message. Backpressure is advisory here: onData keeps buffering
+    // delivered bytes into the response stream, so resume across pauses and
+    // drain whatever is still buffered on the socket. A Content-Length/chunked
+    // body reaches on_message_complete during execute(); an EOF-delimited body
+    // stays paused (its length is unknown) and is completed by llhttp_finish().
+    if (this.paused) {
+      let data
+      do {
+        llhttp.llhttp_resume(this.ptr)
+        this.paused = false
+        data = this.socket.read() || EMPTY_BUF
+        this.execute(data)
+      } while (this.paused && data.length > 0)
+
+      if (this.paused) {
+        llhttp.llhttp_resume(this.ptr)
+        this.paused = false
+      }
+    }
 
     let ret
 
@@ -8053,18 +8114,36 @@ class EnvHttpProxyAgent extends DispatcherBase {
 
     const { httpProxy, httpsProxy, noProxy, ...agentOpts } = opts
 
-    this[kNoProxyAgent] = new Agent(agentOpts)
+    // The environment picks the route (direct, NO_PROXY or proxied), so the
+    // TLS options for the target must apply on every route, merged the same
+    // way: field by field, `connect` over `requestTls` over `tls`. The direct
+    // Agent reads them from `connect` and `tls`, a ProxyAgent from
+    // `requestTls`. A `connect` function is a custom connector: it is used
+    // as-is on direct routes and cannot be applied to the target of a proxy.
+    const { connect, tls, requestTls } = agentOpts
+    const connectOpts = typeof connect === 'function' ? undefined : connect
+    const tlsOpts = typeof tls === 'object' ? tls : undefined
+
+    this[kNoProxyAgent] = new Agent(
+      requestTls && typeof connect !== 'function'
+        ? { ...agentOpts, connect: { ...requestTls, ...connect } }
+        : agentOpts
+    )
+
+    const proxyOpts = connectOpts || tlsOpts
+      ? { ...agentOpts, requestTls: { ...tlsOpts, ...requestTls, ...connectOpts } }
+      : agentOpts
 
     const HTTP_PROXY = httpProxy ?? process.env.http_proxy ?? process.env.HTTP_PROXY
     if (HTTP_PROXY) {
-      this[kHttpProxyAgent] = new ProxyAgent({ ...agentOpts, uri: HTTP_PROXY })
+      this[kHttpProxyAgent] = new ProxyAgent({ ...proxyOpts, uri: HTTP_PROXY })
     } else {
       this[kHttpProxyAgent] = this[kNoProxyAgent]
     }
 
     const HTTPS_PROXY = httpsProxy ?? process.env.https_proxy ?? process.env.HTTPS_PROXY
     if (HTTPS_PROXY) {
-      this[kHttpsProxyAgent] = new ProxyAgent({ ...agentOpts, uri: HTTPS_PROXY })
+      this[kHttpsProxyAgent] = new ProxyAgent({ ...proxyOpts, uri: HTTPS_PROXY })
     } else {
       this[kHttpsProxyAgent] = this[kHttpProxyAgent]
     }
@@ -8784,7 +8863,10 @@ class ProxyAgent extends DispatcherBase {
       : []
     this[kRequestTls] = opts.requestTls
     this[kProxyTls] = opts.proxyTls
-    this[kProxyHeaders] = opts.headers || {}
+    // Copy the caller's headers: proxy-authorization is added below, and it
+    // must not leak into an object the caller shares with other agents (such
+    // as the HTTP and HTTPS proxies of an EnvHttpProxyAgent) or requests.
+    this[kProxyHeaders] = { ...opts.headers }
     this[kTunnelProxy] = proxyTunnel
 
     if (opts.auth && opts.token) {
@@ -8999,6 +9081,9 @@ const globalDispatcher = Symbol.for('undici.globalDispatcher.1')
 const { InvalidArgumentError } = __nccwpck_require__(3959)
 const Agent = __nccwpck_require__(1745)
 
+// Fallback storage for when globalThis is not extensible (e.g. frozen)
+let fallbackDispatcher
+
 if (getGlobalDispatcher() === undefined) {
   setGlobalDispatcher(new Agent())
 }
@@ -9007,16 +9092,27 @@ function setGlobalDispatcher (agent) {
   if (!agent || typeof agent.dispatch !== 'function') {
     throw new InvalidArgumentError('Argument agent must implement Agent')
   }
-  Object.defineProperty(globalThis, globalDispatcher, {
-    value: agent,
-    writable: true,
-    enumerable: false,
-    configurable: false
-  })
+
+  try {
+    Object.defineProperty(globalThis, globalDispatcher, {
+      value: agent,
+      writable: true,
+      enumerable: false,
+      configurable: false
+    })
+  } catch (err) {
+    // globalThis is not extensible (e.g. Object.freeze(globalThis))
+    // Use fallback storage instead
+    if (err instanceof TypeError) {
+      fallbackDispatcher = agent
+      return
+    }
+    throw err
+  }
 }
 
 function getGlobalDispatcher () {
-  return globalThis[globalDispatcher]
+  return globalThis[globalDispatcher] ?? fallbackDispatcher
 }
 
 module.exports = {
@@ -9199,8 +9295,17 @@ class RedirectHandler {
     // Remove headers referring to the original URL.
     // By default it is Host only, unless it's a 303 (see below), which removes also all Content-* headers.
     // https://tools.ietf.org/html/rfc7231#section-6.4
-    this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin)
+    // this.opts.origin may be a URL object or a non-canonical string, while
+    // origin is always URL.origin, so compare normalized origins.
+    const crossOrigin = !this.opts.origin || new URL(this.opts.origin).origin !== origin
+    this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, crossOrigin)
     this.opts.path = path
+    if (crossOrigin && this.opts.servername != null) {
+      // A TLS servername chosen for the original host must not be used to
+      // verify the certificate of another origin. Let the next request derive
+      // it from the new host instead.
+      this.opts.servername = null
+    }
     this.opts.origin = origin
     this.opts.maxRedirections = 0
     this.opts.query = null
@@ -25786,7 +25891,7 @@ const {
   kReceivedClose,
   kResponse
 } = __nccwpck_require__(4911)
-const { fireEvent, failWebsocketConnection, isClosing, isClosed, isEstablished, parseExtensions } = __nccwpck_require__(965)
+const { fireEvent, failWebsocketConnection, isConnecting, isClosing, isClosed, isEstablished, parseExtensions } = __nccwpck_require__(965)
 const { channels } = __nccwpck_require__(5458)
 const { CloseEvent } = __nccwpck_require__(6760)
 const { makeRequest } = __nccwpck_require__(9683)
@@ -25885,7 +25990,10 @@ function establishWebSocketConnection (url, protocols, client, ws, onEstablish, 
       // 1. If response is a network error or its status is not 101,
       //    fail the WebSocket connection.
       if (response.type === 'error' || response.status !== 101) {
-        failWebsocketConnection(ws, 'Received network error or non-101 status code.')
+        // close() aborts the fetch after it has already failed the connection.
+        if (isConnecting(ws)) {
+          failWebsocketConnection(ws, 'Received network error or non-101 status code.')
+        }
         return
       }
 
@@ -27446,7 +27554,7 @@ module.exports = {
 
 const { kReadyState, kController, kResponse, kBinaryType, kWebSocketURL } = __nccwpck_require__(4911)
 const { states, opcodes } = __nccwpck_require__(7119)
-const { ErrorEvent, createFastMessageEvent } = __nccwpck_require__(6760)
+const { ErrorEvent, CloseEvent, createFastMessageEvent } = __nccwpck_require__(6760)
 const { isUtf8 } = __nccwpck_require__(4573)
 const { collectASequenceOfCodePointsFast, removeHTTPWhitespace } = __nccwpck_require__(192)
 
@@ -27646,11 +27754,26 @@ function failWebsocketConnection (ws, reason) {
     response.socket.destroy()
   }
 
+  // A connection that was never established has no socket close listener,
+  // so the connection is closed here instead of in onSocketClose.
+  const wasConnecting = isConnecting(ws)
+
+  if (wasConnecting) {
+    ws[kReadyState] = states.CLOSED
+  }
+
   if (reason) {
     // TODO: process.nextTick
     fireEvent('error', ws, (type, init) => new ErrorEvent(type, init), {
       error: new Error(reason),
       message: reason
+    })
+  }
+
+  if (wasConnecting) {
+    fireEvent('close', ws, (type, init) => new CloseEvent(type, init), {
+      wasClean: false,
+      code: 1006
     })
   }
 }
@@ -38852,8 +38975,56 @@ class XMLParser {
         return XmlNode.getMetaDataSymbol();
     }
 }
+;// CONCATENATED MODULE: ../pmd/lib/logProblems.js
+
+function logProblems(problems) {
+    for (const problem of problems) {
+        error(problem.info !== undefined && problem.info !== null ? problem.info : "", problem);
+    }
+    if (problems.length == 1) {
+        setFailed(`There was ${problems.length} problem.`);
+    }
+    else if (problems.length > 0) {
+        setFailed(`There were ${problems.length} problems.`);
+    }
+}
+//# sourceMappingURL=logProblems.js.map
+// EXTERNAL MODULE: ../../node_modules/@jest/globals/build/index.js
+var build = __nccwpck_require__(5582);
+;// CONCATENATED MODULE: ../pmd/lib/problem.test.js
+
+function expectProblem(expected, actual) {
+    expect(actual.title).toBe(expected.title);
+    expect(actual.startColumn).toBe(expected.startColumn);
+    expect(actual.endColumn).toBe(expected.endColumn);
+    expect(actual.startLine).toBe(expected.startLine);
+    expect(actual.endLine).toBe(expected.endLine);
+    expect(actual.file).toBe(expected.file);
+    expect(actual.info).toBe(expected.info);
+}
+(0,build.describe)("Test problem", function () {
+    const problem = {
+        file: "org/openstreetmap/josm/actions/JoinAreasAction.java",
+        startColumn: 23,
+        endColumn: 26,
+        startLine: 1349,
+        endLine: 1349,
+        title: "Best Practices/UnusedLocalVariable",
+        info: "https://pmd.github.io/pmd-6.53.0/pmd_rules_java_bestpractices.html#unusedlocalvariable",
+    };
+    (0,build.test)("Equality", () => {
+        const problem2 = { ...problem, startLine: 1000, endLine: 1001 };
+        (0,build.expect)(problem).not.toEqual(problem2);
+        const problem3 = { ...problem };
+        (0,build.expect)(problem).toEqual(problem3);
+    });
+});
+//# sourceMappingURL=problem.test.js.map
+;// CONCATENATED MODULE: ../pmd/lib/exports.js
+
+
+//# sourceMappingURL=exports.js.map
 ;// CONCATENATED MODULE: ./src/checkstyle.ts
-Object(function webpackMissingModule() { var e = new Error("Cannot find module 'pmd'"); e.code = 'MODULE_NOT_FOUND'; throw e; }());
 
 
 
@@ -38918,7 +39089,7 @@ function run(checkstyleFile, pathTrim = "") {
     core_debug("checkstyleFile: " + checkstyleFile);
     const data = (0,external_fs_namespaceObject.readFileSync)(checkstyleFile);
     core_debug(data.toString());
-    Object(function webpackMissingModule() { var e = new Error("Cannot find module 'pmd'"); e.code = 'MODULE_NOT_FOUND'; throw e; }())(parseData(trim, data));
+    logProblems(parseData(trim, data));
 }
 
 ;// CONCATENATED MODULE: ./src/action.ts

@@ -32,7 +32,10 @@ describe("Test action/parseData", () => {
   });
   test("JOSM Checkstyle XML, single file", () => {
     expect(() =>
-      actionRun("/Users/tsmock/workspace/josm/core/checkstyle-josm.xml", ""),
+      actionRun(
+        "/home/vorpalblade/workspace/josm/core/checkstyle-josm.xml",
+        "",
+      ),
     ).not.toThrow();
   });
 });

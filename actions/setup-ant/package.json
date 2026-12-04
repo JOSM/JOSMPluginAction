@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint src",
     "prepare": "ncc build src/action.ts --license licenses.txt",
-    "test": "jest",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "all": "npm run lint && npm run prepare && npm run test"
   },
   "keywords": [],
@@ -17,14 +17,7 @@
     "@actions/tool-cache": "^4.0.0"
   },
   "devDependencies": {
-    "@actions/io": "^3.0.2",
-    "@jest/globals": "^30.5.2",
-    "@types/node": "^26.6.11",
-    "@vercel/ncc": "^0.45.0",
-    "eslint": "^10.16.0",
-    "jest": "^30.5.2",
-    "ts-jest": "^29.3.2",
-    "typescript": "^6.0.3"
+    "@actions/io": "^3.0.2"
   },
   "type": "module"
 }

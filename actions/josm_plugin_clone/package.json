@@ -6,7 +6,6 @@
   "scripts": {
     "lint": "eslint src",
     "prepare": "ncc build src/action.ts --license licenses.txt",
-    "test": "echo \"Error: no test specified\" && exit 1",
     "all": "npm run lint && npm run prepare"
   },
   "keywords": [],
@@ -15,12 +14,6 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/exec": "^3.0.0"
-  },
-  "devDependencies": {
-    "@vercel/ncc": "^0.45.0",
-    "eslint": "^10.16.0",
-    "jest": "^30.5.2",
-    "ts-jest": "^29.3.2"
   },
   "type": "module"
 }

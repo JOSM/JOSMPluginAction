@@ -1,5 +1,3 @@
-import { logProblems } from "./logProblems.js";
-import { Problem } from "./problem.js";
-import { expectProblem } from "./problem.test.js";
-
-export { expectProblem, Problem, logProblems };
+export { logProblems } from "./logProblems.js";
+export type { Problem } from "./problem.js";
+export { expectProblem } from "./problem.test.js";
