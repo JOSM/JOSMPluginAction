@@ -1,48 +1,43 @@
 import { group, setFailed, setOutput } from "@actions/core";
-import { exec, getExecOutput } from "@actions/exec";
+import { runSvn } from "../../shared/svn.js";
 import { join } from "path";
 
 async function cloneCoreSubRepos(
   directory: string,
   depth: string | null,
-): Promise<number[]> {
-  return await getExecOutput("svn", [
-    "propget",
-    "svn:externals",
-    directory,
-  ]).then(async (output) => {
-    const promises: Array<Promise<number>> = [];
-    for (const line of output.stdout.split("\n")) {
-      if (line.includes("core")) {
-        const parts = line.split(" ");
-        const repo = parts[0];
-        const dir = join(directory, parts[1]);
-        const args: string[] = ["checkout"];
-        if (depth != null) {
-          args.push(`--depth=${depth}`);
-        }
-        args.push(repo);
-        args.push(dir);
-        promises.push(exec("svn", args));
+): Promise<void> {
+  const output = await runSvn(["propget", "svn:externals", directory]);
+  const promises: ReturnType<typeof runSvn>[] = [];
+  for (const line of output.stdout.split("\n")) {
+    if (line.includes("core")) {
+      const parts = line.split(" ");
+      const repo = parts[0];
+      const dir = join(directory, parts[1]);
+      const args: string[] = ["checkout"];
+      if (depth != null) {
+        args.push(`--depth=${depth}`);
       }
+      args.push(repo);
+      args.push(dir);
+      promises.push(runSvn(args));
     }
-    return await Promise.all(promises);
-  });
+  }
+  await Promise.all(promises);
 }
 
 async function cloneJosmFiles(directory: string): Promise<void> {
-  await exec("svn", [
+  await runSvn([
     "checkout",
     "--depth=immediates",
     "https://josm.openstreetmap.de/osmsvn/applications/editors/josm",
     join(directory, "josm"),
   ]);
-  await exec("svn", [
+  await runSvn([
     "update",
     "--set-depth=immediates",
     join(directory, "josm", "core"),
   ]);
-  await exec("svn", [
+  await runSvn([
     "update",
     "--set-depth=immediates",
     join(directory, "josm", "plugins"),
@@ -53,26 +48,26 @@ async function cloneJosmFiles(directory: string): Promise<void> {
     "00_core_tools",
     "00_tools",
   ]) {
-    await exec("svn", [
+    await runSvn([
       "update",
       "--set-depth=infinity",
       "--accept=theirs-full",
       join(directory, "josm", "plugins", dir),
     ]);
   }
-  await exec("svn", [
+  await runSvn([
     "update",
     "--set-depth=infinity",
     "--accept=theirs-full",
     join(directory, "josm", "i18n"),
   ]);
   await cloneCoreSubRepos(join(directory, "josm"), "empty");
-  await exec("svn", [
+  await runSvn([
     "update",
     "--set-depth=empty",
     join(directory, "josm", "core", "nodist"),
   ]);
-  await exec("svn", [
+  await runSvn([
     "update",
     join(directory, "josm", "core", "ivy.xml"),
     join(directory, "josm", "core", "ivysettings.xml"),
