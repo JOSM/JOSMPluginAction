@@ -16,9 +16,9 @@ clean_root::
 	npm run prepare
 
 make_root::
-	if [ ! -d "node_modules" ]; then npm install; fi && \
-	npm install --no-save prettier && \
-    npm install --no-save npm-check
+	if [ ! -d "node_modules" ]; then npm install --ignore-scripts; fi && \
+	npm install --no-save prettier --ignore-scripts && \
+    npm install --no-save npm-check --ignore-scripts
 
 %_test::
 	cd actions/$* && \

@@ -8,7 +8,7 @@
   "private": true,
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
-    "prepare": "npm run prepare --workspaces --if-present",
+    "prepare": "npm run build:library --workspaces --if-present && npm run prepare --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "all": "npm run lint && npm run prepare && npm run test"
   },

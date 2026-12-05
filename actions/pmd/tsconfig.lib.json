@@ -4,5 +4,5 @@
     "outDir": "./lib",
     "declaration": true
   },
-  "include": ["src/exports.ts"]
+  "include": ["src/exports.ts", "src/exports.test.ts"]
 }

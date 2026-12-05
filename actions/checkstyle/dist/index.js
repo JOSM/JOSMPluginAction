@@ -1,38 +1,6 @@
 import './sourcemap-register.cjs';import { createRequire as __WEBPACK_EXTERNAL_createRequire } from "module";
 /******/ var __webpack_modules__ = ({
 
-/***/ 5582:
-/***/ ((module) => {
-
-/*!
- * /**
- *  * Copyright (c) Meta Platforms, Inc. and affiliates.
- *  *
- *  * This source code is licensed under the MIT license found in the
- *  * LICENSE file in the root directory of this source tree.
- *  * /
- */
-/******/ (() => { // webpackBootstrap
-/******/ 	"use strict";
-let __nested_webpack_exports__ = {};
-
-
-/**
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
-
-// eslint-disable-next-line @typescript-eslint/no-namespace
-
-throw new Error('Do not import `@jest/globals` outside of the Jest test environment');
-module.exports = __nested_webpack_exports__;
-/******/ })()
-;
-
-/***/ }),
-
 /***/ 5070:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
@@ -38989,39 +38957,7 @@ function logProblems(problems) {
     }
 }
 //# sourceMappingURL=logProblems.js.map
-// EXTERNAL MODULE: ../../node_modules/@jest/globals/build/index.js
-var build = __nccwpck_require__(5582);
-;// CONCATENATED MODULE: ../pmd/lib/problem.test.js
-
-function expectProblem(expected, actual) {
-    expect(actual.title).toBe(expected.title);
-    expect(actual.startColumn).toBe(expected.startColumn);
-    expect(actual.endColumn).toBe(expected.endColumn);
-    expect(actual.startLine).toBe(expected.startLine);
-    expect(actual.endLine).toBe(expected.endLine);
-    expect(actual.file).toBe(expected.file);
-    expect(actual.info).toBe(expected.info);
-}
-(0,build.describe)("Test problem", function () {
-    const problem = {
-        file: "org/openstreetmap/josm/actions/JoinAreasAction.java",
-        startColumn: 23,
-        endColumn: 26,
-        startLine: 1349,
-        endLine: 1349,
-        title: "Best Practices/UnusedLocalVariable",
-        info: "https://pmd.github.io/pmd-6.53.0/pmd_rules_java_bestpractices.html#unusedlocalvariable",
-    };
-    (0,build.test)("Equality", () => {
-        const problem2 = { ...problem, startLine: 1000, endLine: 1001 };
-        (0,build.expect)(problem).not.toEqual(problem2);
-        const problem3 = { ...problem };
-        (0,build.expect)(problem).toEqual(problem3);
-    });
-});
-//# sourceMappingURL=problem.test.js.map
 ;// CONCATENATED MODULE: ../pmd/lib/exports.js
-
 
 //# sourceMappingURL=exports.js.map
 ;// CONCATENATED MODULE: ./src/checkstyle.ts

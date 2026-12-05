@@ -22,6 +22,10 @@
     ".": {
       "types": "./lib/exports.d.ts",
       "import": "./lib/exports.js"
+    },
+    "./test": {
+      "types": "./lib/exports.test.d.ts",
+      "import": "./lib/exports.test.js"
     }
   },
   "type": "module"
